@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "100000000000",
-    "project_id": "reportini-placeholder",
-    "storage_bucket": "reportini-placeholder.firebasestorage.app"
+    "project_number": "573604408594",
+    "project_id": "reportini-aziz-2026",
+    "storage_bucket": "reportini-aziz-2026.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:100000000000:android:0000000000000000000000",
+        "mobilesdk_app_id": "1:573604408594:android:8795b28e77e95b292857cb",
         "android_client_info": {
           "package_name": "com.aziz.reportini"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyPlaceholderReplaceWithFirebaseConsoleKey"
+          "current_key": "AIzaSyDNfPFJdNVfBZn2KDy5TdFIqoeCThTA94s"
         }
       ],
       "services": {

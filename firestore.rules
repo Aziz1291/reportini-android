@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: reports
+    // Document ID: auto-generated reportId
+    // Fields (from com.aziz.reportini.Report):
+    //   - title: string (required, 1..200 chars) - report title
+    //   - category: string (required, 1..50 chars) - report category
+    //   - description: string (required, 1..1000 chars) - report description
+    //   - latitude: number (required, -90..90) - GPS latitude
+    //   - longitude: number (required, -180..180) - GPS longitude
+    //   - status: string (required, must equal 'En attente' on create) - report status
+    //
+    // Note: No PII fields are stored in /reports. Updates and deletes are
+    // disabled on the client because DetailReportActivity is read-only.
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidReport(data) {
+      let allowedFields = ['title', 'category', 'description', 'latitude', 'longitude', 'status'];
+      return hasRequiredFields(allowedFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             validStringLength(data, 'title', 1, 200) &&
+             validStringLength(data, 'category', 1, 50) &&
+             validStringLength(data, 'description', 1, 1000) &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.status is string && data.status == 'En attente';
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /reports/{reportId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidReport(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
