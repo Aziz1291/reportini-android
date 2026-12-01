@@ -2,7 +2,6 @@ package com.aziz.reportini;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -14,7 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 public class LoginActivity extends AppCompatActivity {
 
     EditText editEmail, editPassword;
-    Button btnLogin, btnRegister;
+    Button btnLogin, btnRegister, btnFillTest;
     FirebaseAuth auth;
 
     @Override
@@ -24,7 +23,7 @@ public class LoginActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
         if (auth.getCurrentUser() != null) {
-            startActivity(new Intent(LoginActivity.this, MainActivity.class));
+            startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
         }
@@ -33,50 +32,50 @@ public class LoginActivity extends AppCompatActivity {
         editPassword = findViewById(R.id.editPassword);
         btnLogin = findViewById(R.id.btnLogin);
         btnRegister = findViewById(R.id.btnRegister);
+        btnFillTest = findViewById(R.id.btnFillTest);
 
-        btnLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String email = editEmail.getText().toString().trim();
-                String password = editPassword.getText().toString().trim();
-
-                if (email.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(LoginActivity.this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                auth.signInWithEmailAndPassword(email, password)
-                        .addOnSuccessListener(authResult -> {
-                            startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                            finish();
-                        })
-                        .addOnFailureListener(e ->
-                                Toast.makeText(LoginActivity.this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                        );
-            }
+        btnFillTest.setOnClickListener(v -> {
+            editEmail.setText("test@reportini.tn");
+            editPassword.setText("123456");
         });
 
-        btnRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String email = editEmail.getText().toString().trim();
-                String password = editPassword.getText().toString().trim();
+        btnLogin.setOnClickListener(v -> {
+            String email = editEmail.getText().toString().trim();
+            String password = editPassword.getText().toString().trim();
 
-                if (email.isEmpty() || password.length() < 6) {
-                    Toast.makeText(LoginActivity.this, "Email valide et mot de passe >= 6 caractères requis", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                auth.createUserWithEmailAndPassword(email, password)
-                        .addOnSuccessListener(authResult -> {
-                            Toast.makeText(LoginActivity.this, "Compte créé avec succès", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                            finish();
-                        })
-                        .addOnFailureListener(e ->
-                                Toast.makeText(LoginActivity.this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                        );
+            if (email.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            auth.signInWithEmailAndPassword(email, password)
+                    .addOnSuccessListener(authResult -> {
+                        startActivity(new Intent(this, MainActivity.class));
+                        finish();
+                    })
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    );
+        });
+
+        btnRegister.setOnClickListener(v -> {
+            String email = editEmail.getText().toString().trim();
+            String password = editPassword.getText().toString().trim();
+
+            if (email.isEmpty() || password.length() < 6) {
+                Toast.makeText(this, "Email valide et mot de passe >= 6 caractères requis", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            auth.createUserWithEmailAndPassword(email, password)
+                    .addOnSuccessListener(authResult -> {
+                        Toast.makeText(this, "Compte créé avec succès", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(this, MainActivity.class));
+                        finish();
+                    })
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    );
         });
     }
 }

@@ -10,32 +10,27 @@ public class ReportTest {
     @Test
     public void defaultConstructor_leavesFieldsEmpty() {
         Report r = new Report();
-        assertNull(r.getId());
-        assertNull(r.getTitle());
-        assertEquals(0.0, r.getLatitude(), 0.0001);
-        assertEquals(0.0, r.getLongitude(), 0.0001);
+        assertNull(r.title);
+        assertEquals(0.0, r.latitude, 0.0001);
+        assertEquals(0.0, r.longitude, 0.0001);
     }
 
     @Test
-    public void parameterizedConstructorAndSetters_storeAllValues() {
+    public void parameterizedConstructor_storesAllValues() {
         Report r = new Report(
                 "Trou dans la route",
                 "Voirie",
                 "Nid de poule rue Habib Bourguiba",
                 36.4561,
                 10.7376,
-                "En attente",
-                "user123"
+                "En attente"
         );
-        r.setId("doc1");
 
-        assertEquals("doc1", r.getId());
-        assertEquals("Trou dans la route", r.getTitle());
-        assertEquals("Voirie", r.getCategory());
-        assertEquals("Nid de poule rue Habib Bourguiba", r.getDescription());
-        assertEquals(36.4561, r.getLatitude(), 0.0001);
-        assertEquals(10.7376, r.getLongitude(), 0.0001);
-        assertEquals("En attente", r.getStatus());
-        assertEquals("user123", r.getUserId());
+        assertEquals("Trou dans la route", r.title);
+        assertEquals("Voirie", r.category);
+        assertEquals("Nid de poule rue Habib Bourguiba", r.description);
+        assertEquals(36.4561, r.latitude, 0.0001);
+        assertEquals(10.7376, r.longitude, 0.0001);
+        assertEquals("En attente", r.status);
     }
 }

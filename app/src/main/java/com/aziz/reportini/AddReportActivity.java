@@ -1,10 +1,9 @@
 package com.aziz.reportini;
 
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,7 +18,6 @@ import androidx.core.app.ActivityCompat;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class AddReportActivity extends AppCompatActivity {
@@ -29,7 +27,6 @@ public class AddReportActivity extends AppCompatActivity {
     Button btnGetLocation, btnSubmit;
     TextView txtLocation;
 
-    FirebaseAuth auth;
     FirebaseFirestore db;
     FusedLocationProviderClient fusedLocationClient;
 
@@ -41,13 +38,6 @@ public class AddReportActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add);
-
-        auth = FirebaseAuth.getInstance();
-        if (auth.getCurrentUser() == null) {
-            startActivity(new Intent(AddReportActivity.this, LoginActivity.class));
-            finish();
-            return;
-        }
 
         db = FirebaseFirestore.getInstance();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
@@ -64,45 +54,43 @@ public class AddReportActivity extends AppCompatActivity {
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerCategory.setAdapter(catAdapter);
 
-        btnGetLocation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getLocation();
+        btnGetLocation.setOnClickListener(v -> getLocation());
+
+        btnSubmit.setOnClickListener(v -> {
+            String title = editTitle.getText().toString().trim();
+            String category = spinnerCategory.getSelectedItem().toString();
+            String description = editDescription.getText().toString().trim();
+
+            if (title.isEmpty() || description.isEmpty()) {
+                Toast.makeText(this, "Veuillez remplir le titre et la description", Toast.LENGTH_SHORT).show();
+                return;
             }
-        });
 
-        btnSubmit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String title = editTitle.getText().toString().trim();
-                String category = spinnerCategory.getSelectedItem().toString();
-                String description = editDescription.getText().toString().trim();
-
-                if (title.isEmpty() || description.isEmpty()) {
-                    Toast.makeText(AddReportActivity.this, "Veuillez remplir le titre et la description", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                if (!hasLocation) {
-                    Toast.makeText(AddReportActivity.this, "Veuillez récupérer votre position GPS", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                String userId = auth.getCurrentUser().getUid();
-                Report report = new Report(title, category, description, latitude, longitude, "En attente", userId);
-
-                btnSubmit.setEnabled(false);
-                db.collection("reports").add(report)
-                        .addOnSuccessListener(documentReference -> {
-                            Toast.makeText(AddReportActivity.this, "Signalement envoyé", Toast.LENGTH_SHORT).show();
-                            finish();
-                        })
-                        .addOnFailureListener(e -> {
-                            btnSubmit.setEnabled(true);
-                            Toast.makeText(AddReportActivity.this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        });
+            if (!hasLocation) {
+                Toast.makeText(this, "Veuillez récupérer votre position GPS", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            Report report = new Report(title, category, description, latitude, longitude, "En attente");
+
+            btnSubmit.setEnabled(false);
+            db.collection("reports").add(report)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(this, "Signalement envoyé", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        btnSubmit.setEnabled(true);
+                        Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
         });
+    }
+
+    private void saveLocation(Location location) {
+        latitude = location.getLatitude();
+        longitude = location.getLongitude();
+        hasLocation = true;
+        txtLocation.setText("Lat : " + latitude + " , Lng : " + longitude);
     }
 
     private void getLocation() {
@@ -118,26 +106,19 @@ public class AddReportActivity extends AppCompatActivity {
         fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
                 .addOnSuccessListener(location -> {
                     if (location != null) {
-                        latitude = location.getLatitude();
-                        longitude = location.getLongitude();
-                        hasLocation = true;
-                        txtLocation.setText("Lat : " + latitude + " , Lng : " + longitude);
+                        saveLocation(location);
                     } else {
-                        fusedLocationClient.getLastLocation()
-                                .addOnSuccessListener(lastLocation -> {
-                                    if (lastLocation != null) {
-                                        latitude = lastLocation.getLatitude();
-                                        longitude = lastLocation.getLongitude();
-                                        hasLocation = true;
-                                        txtLocation.setText("Lat : " + latitude + " , Lng : " + longitude);
-                                    } else {
-                                        Toast.makeText(AddReportActivity.this, "Activez le GPS et réessayez", Toast.LENGTH_SHORT).show();
-                                    }
-                                });
+                        fusedLocationClient.getLastLocation().addOnSuccessListener(lastLocation -> {
+                            if (lastLocation != null) {
+                                saveLocation(lastLocation);
+                            } else {
+                                Toast.makeText(this, "Activez le GPS et réessayez", Toast.LENGTH_SHORT).show();
+                            }
+                        });
                     }
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(AddReportActivity.this, "Erreur GPS : " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Erreur GPS : " + e.getMessage(), Toast.LENGTH_SHORT).show()
                 );
     }
 

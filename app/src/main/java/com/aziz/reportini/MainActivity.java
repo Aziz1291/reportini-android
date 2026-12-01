@@ -2,8 +2,6 @@ package com.aziz.reportini;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
@@ -35,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
         if (auth.getCurrentUser() == null) {
-            startActivity(new Intent(MainActivity.this, LoginActivity.class));
+            startActivity(new Intent(this, LoginActivity.class));
             finish();
             return;
         }
@@ -49,37 +47,24 @@ public class MainActivity extends AppCompatActivity {
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, displayList);
         listReports.setAdapter(adapter);
 
-        btnNewReport.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, AddReportActivity.class));
-            }
+        btnNewReport.setOnClickListener(v -> startActivity(new Intent(this, AddReportActivity.class)));
+
+        btnLogout.setOnClickListener(v -> {
+            auth.signOut();
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
         });
 
-        btnLogout.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                auth.signOut();
-                startActivity(new Intent(MainActivity.this, LoginActivity.class));
-                finish();
-            }
-        });
-
-        listReports.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                Report r = reportList.get(position);
-                Intent intent = new Intent(MainActivity.this, DetailReportActivity.class);
-                intent.putExtra("id", r.getId());
-                intent.putExtra("title", r.getTitle());
-                intent.putExtra("category", r.getCategory());
-                intent.putExtra("description", r.getDescription());
-                intent.putExtra("latitude", r.getLatitude());
-                intent.putExtra("longitude", r.getLongitude());
-                intent.putExtra("status", r.getStatus());
-                intent.putExtra("userId", r.getUserId());
-                startActivity(intent);
-            }
+        listReports.setOnItemClickListener((parent, view, position, id) -> {
+            Report r = reportList.get(position);
+            Intent intent = new Intent(this, DetailReportActivity.class);
+            intent.putExtra("title", r.title);
+            intent.putExtra("category", r.category);
+            intent.putExtra("description", r.description);
+            intent.putExtra("latitude", r.latitude);
+            intent.putExtra("longitude", r.longitude);
+            intent.putExtra("status", r.status);
+            startActivity(intent);
         });
     }
 
@@ -99,15 +84,14 @@ public class MainActivity extends AppCompatActivity {
                     for (DocumentSnapshot doc : queryDocumentSnapshots) {
                         Report r = doc.toObject(Report.class);
                         if (r != null) {
-                            r.setId(doc.getId());
                             reportList.add(r);
-                            displayList.add(r.getTitle() + " (" + r.getCategory() + ") - " + r.getStatus());
+                            displayList.add(r.title + " (" + r.category + ") - " + r.status);
                         }
                     }
                     adapter.notifyDataSetChanged();
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(MainActivity.this, "Erreur chargement : " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Erreur chargement : " + e.getMessage(), Toast.LENGTH_SHORT).show()
                 );
     }
 }

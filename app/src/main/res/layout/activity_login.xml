@@ -44,4 +44,11 @@
         android:layout_marginTop="8dp"
         android:text="Créer un compte" />
 
+    <Button
+        android:id="@+id/btnFillTest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Compte test" />
+
 </LinearLayout>
