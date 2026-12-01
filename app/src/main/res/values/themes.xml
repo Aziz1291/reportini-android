@@ -1,0 +1,4 @@
+<resources>
+    <style name="Base.Theme.Reportini" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.Reportini" parent="Base.Theme.Reportini" />
+</resources>
